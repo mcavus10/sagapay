@@ -1,3 +1,25 @@
+server:
+  port: 8083
+
 spring:
   application:
     name: ledger-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ledger_db
+    username: ledger
+    password: ledger
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
