@@ -91,4 +91,17 @@ class WalletTest {
 
         assertThrows(WalletRuleViolationException.class, () -> other.capture(hold));
     }
+
+    @Test
+    void reverseCaptureSubtractsBalanceAndMarksHoldReversed() {
+        Wallet wallet = Wallet.open(TRY);
+        Hold hold = wallet.placeHold(Money.of("100", "TRY"));
+        wallet.capture(hold);
+
+        wallet.reverseCapture(hold);
+
+        assertEquals(Hold.Status.REVERSED, hold.status());
+        assertEquals(Money.zero(TRY), wallet.balance());
+        assertEquals(Money.zero(TRY), wallet.pendingCredit());
+    }
 }

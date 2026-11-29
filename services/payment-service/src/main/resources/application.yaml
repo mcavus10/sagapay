@@ -14,6 +14,29 @@ spring:
       ddl-auto: validate
   flyway:
     enabled: true
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    consumer:
+      group-id: payment-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+sagapay:
+  psp:
+    base-url: http://localhost:8084
+    timeout: 2s
+    max-attempts: 3
+    retry-wait: 200ms
+  outbox:
+    poll-interval-ms: 500
+  saga:
+    step-timeout: 30s
+    max-retries: 3
+    recovery-interval-ms: 5000
 
 management:
   endpoints:

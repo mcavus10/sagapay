@@ -18,7 +18,7 @@ import java.util.UUID;
 @Table(name = "wallet_hold")
 public class Hold {
 
-    public enum Status { HELD, CAPTURED, RELEASED }
+    public enum Status { HELD, CAPTURED, RELEASED, REVERSED }
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -26,6 +26,9 @@ public class Hold {
 
     @Column(name = "wallet_id", nullable = false, updatable = false)
     private UUID walletId;
+
+    @Column(name = "payment_id", updatable = false)
+    private UUID paymentId;
 
     @Column(nullable = false, updatable = false, precision = 19, scale = 4)
     private BigDecimal amount;
@@ -44,7 +47,12 @@ public class Hold {
     }
 
     Hold(UUID walletId, Money amount) {
+        this(walletId, amount, null);
+    }
+
+    Hold(UUID walletId, Money amount, UUID paymentId) {
         this.walletId = walletId;
+        this.paymentId = paymentId;
         this.amount = amount.amount();
         this.currency = amount.currency();
         this.status = Status.HELD;
@@ -57,6 +65,10 @@ public class Hold {
 
     public UUID walletId() {
         return walletId;
+    }
+
+    public UUID paymentId() {
+        return paymentId;
     }
 
     public Money amount() {
@@ -72,17 +84,22 @@ public class Hold {
     }
 
     void markCaptured() {
-        requireHeld(Status.CAPTURED);
+        requireStatus(Status.HELD, Status.CAPTURED);
         status = Status.CAPTURED;
     }
 
     void markReleased() {
-        requireHeld(Status.RELEASED);
+        requireStatus(Status.HELD, Status.RELEASED);
         status = Status.RELEASED;
     }
 
-    private void requireHeld(Status target) {
-        if (status != Status.HELD) {
+    void markReversed() {
+        requireStatus(Status.CAPTURED, Status.REVERSED);
+        status = Status.REVERSED;
+    }
+
+    private void requireStatus(Status expected, Status target) {
+        if (status != expected) {
             throw new WalletRuleViolationException("Hold " + id + " cannot move from " + status + " to " + target);
         }
     }

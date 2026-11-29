@@ -63,12 +63,16 @@ public class Wallet {
     }
 
     public Hold placeHold(Money amount) {
+        return placeHold(amount, null);
+    }
+
+    public Hold placeHold(Money amount, UUID paymentId) {
         requireWalletCurrency(amount);
         if (!amount.isPositive()) {
             throw new WalletRuleViolationException("Hold amount must be positive: " + amount);
         }
         pendingCredit = pendingCredit().plus(amount).amount();
-        return new Hold(id, amount);
+        return new Hold(id, amount, paymentId);
     }
 
     public void capture(Hold hold) {
@@ -82,6 +86,16 @@ public class Wallet {
         requireOwnHold(hold);
         hold.markReleased();
         pendingCredit = pendingCredit().minus(hold.amount()).amount();
+    }
+
+    public void reverseCapture(Hold hold) {
+        requireOwnHold(hold);
+        if (balance().minus(hold.amount()).isNegative()) {
+            throw new WalletRuleViolationException(
+                    "Insufficient balance on wallet " + id + " to reverse hold " + hold.id());
+        }
+        hold.markReversed();
+        balance = balance().minus(hold.amount()).amount();
     }
 
     private void requireWalletCurrency(Money amount) {

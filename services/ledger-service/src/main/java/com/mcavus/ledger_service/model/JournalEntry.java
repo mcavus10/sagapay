@@ -67,9 +67,6 @@ public class JournalEntry {
                 JournalLine.credit(LedgerAccount.customerWallet(walletId), amount)));
     }
 
-    // Yanlış kaydı UPDATE veya DELETE ile düzeltmek geçmişi siler: dünkü rapor bugün farklı bir sonuç verir,
-    // "o gün ne biliyorduk" sorusunun cevabı kaybolur. Düzeltme, tarafları ters çevrilmiş yeni bir kayıttır.
-    // Saga'daki compensation ile aynı fikir: geri alma yok, ters yönde yeni bir iş var.
     public JournalEntry createReversal() {
         if (type == Type.REVERSAL) {
             throw new LedgerRuleViolationException("Reversal entry " + id + " cannot be reversed again");
